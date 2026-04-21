@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK History — Romans to King Charles III</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh;padding:2rem 1rem}
+#app{max-width:680px;margin:0 auto}
+.tabs{display:flex;gap:0;margin-bottom:2rem;border-bottom:2px solid #e0dfd8}
+.tab{padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#888780;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+.tab:hover{color:#1a1a18}
+.tab.active{color:#185fa5;border-bottom-color:#185fa5}
+h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.sub{font-size:14px;color:#5f5e5a;margin-bottom:1.5rem}
+.info-box{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1rem 1.25rem;font-size:14px;color:#5f5e5a;line-height:1.7;margin-bottom:1.5rem}
+.info-box b{color:#1a1a18;font-weight:600}
+.btn{padding:10px 24px;border-radius:8px;border:1px solid #d3d1c7;background:#fff;color:#1a1a18;font-size:14px;cursor:pointer;font-weight:600;transition:background .15s}
+.btn:hover{background:#f1efe8}
+.btn.primary{background:#185fa5;color:#fff;border-color:#185fa5}
+.btn.primary:hover{background:#0c447c}
+.btn.secondary{background:#fff;color:#185fa5;border-color:#378add}
+.btn.secondary:hover{background:#e6f1fb}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.q-meta{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem}
+.badge{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;background:#fff;color:#5f5e5a;border:1px solid #d3d1c7}
+.timer{font-size:14px;font-weight:600;padding:5px 14px;border-radius:20px;border:1px solid #d3d1c7;background:#fff;color:#1a1a18;margin-left:auto}
+.timer.warn{color:#a32d2d;border-color:#f09595;background:#fcebeb}
+.progress-bar{height:5px;border-radius:3px;background:#e0dfd8;margin-bottom:1.5rem}
+.progress-fill{height:5px;border-radius:3px;background:#185fa5;transition:width .3s}
+.qcard{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.qnum{font-size:11px;font-weight:600;color:#888780;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.qtext{font-size:15px;color:#1a1a18;line-height:1.55;margin-bottom:1rem;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:10px 14px;border-radius:8px;border:1px solid #d3d1c7;background:#fff;color:#1a1a18;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s;width:100%}
+.opt:hover:not(:disabled){background:#f1efe8;border-color:#b4b2a9}
+.opt.selected{background:#e6f1fb;border-color:#378add;color:#042c53}
+.opt.correct{background:#eaf3de;border-color:#639922;color:#173404;font-weight:600}
+.opt.wrong{background:#fcebeb;border-color:#e24b4a;color:#501313}
+.opt:disabled{cursor:default}
+.explanation{margin-top:.85rem;font-size:13px;color:#5f5e5a;line-height:1.55;padding-top:.85rem;border-top:1px solid #f1efe8}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1rem}
+.result-card{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:2rem;text-align:center;margin-bottom:1.5rem}
+.score-big{font-size:60px;font-weight:700;color:#185fa5;line-height:1}
+.score-label{font-size:14px;color:#5f5e5a;margin-top:4px;margin-bottom:1.5rem}
+.grade{display:inline-block;font-size:17px;font-weight:600;padding:8px 22px;border-radius:20px}
+.review-item{background:#fff;border:1px solid #e0dfd8;border-radius:10px;padding:1rem 1.25rem;margin-bottom:.75rem;text-align:left}
+.ri-q{font-size:13px;color:#5f5e5a;margin-bottom:5px}
+.ri-a{font-size:14px;font-weight:600}
+.ri-correct{color:#3b6d11}
+.ri-wrong{color:#a32d2d}
+.ri-exp{font-size:12px;color:#888780;margin-top:5px;line-height:1.5}
+.round-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.round-badge{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;background:#fff;color:#5f5e5a;border:1px solid #d3d1c7}
+.score-badge{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;background:#e6f1fb;color:#185fa5;border:1px solid #b5d4f4;margin-left:auto}
+.tl-instructions{font-size:14px;color:#5f5e5a;margin-bottom:1.25rem;line-height:1.6}
+.events-pool{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+.event-card{background:#fff;border:1px solid #d3d1c7;border-radius:10px;padding:11px 14px;font-size:14px;color:#1a1a18;cursor:pointer;transition:background .15s,border-color .15s;user-select:none;display:flex;align-items:center;gap:10px;line-height:1.4}
+.event-card:hover{background:#f1efe8;border-color:#b4b2a9}
+.event-card.selected{background:#e6f1fb;border-color:#378add;color:#042c53}
+.drag-num{font-size:11px;font-weight:600;color:#888780;min-width:18px}
+.timeline{display:flex;flex-direction:column;gap:0;margin-bottom:1.5rem}
+.slot-row{display:flex;align-items:stretch;gap:0}
+.slot-line{display:flex;flex-direction:column;align-items:center;width:32px;flex-shrink:0}
+.slot-dot{width:12px;height:12px;border-radius:50%;border:2px solid #d3d1c7;background:#fff;flex-shrink:0;margin-top:14px;transition:border-color .2s,background .2s}
+.slot-dot.filled{border-color:#185fa5;background:#185fa5}
+.slot-dot.correct{border-color:#639922;background:#639922}
+.slot-dot.wrong{border-color:#e24b4a;background:#e24b4a}
+.slot-connector{width:2px;background:#e0dfd8;flex:1;min-height:8px}
+.slot-box{flex:1;padding:6px 0 6px 8px}
+.slot-label{font-size:11px;font-weight:600;color:#888780;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.slot-target{min-height:44px;border:1.5px dashed #d3d1c7;border-radius:10px;padding:10px 14px;font-size:14px;color:#888780;display:flex;align-items:center;transition:border-color .2s,background .2s;cursor:pointer;line-height:1.4}
+.slot-target:hover{border-color:#378add;background:#e6f1fb}
+.slot-target.has-card{border-style:solid;border-color:#d3d1c7;color:#1a1a18;background:#fff;cursor:pointer}
+.slot-target.has-card:hover{border-color:#e24b4a;background:#fcebeb}
+.slot-target.correct-slot{border-color:#639922;background:#eaf3de;color:#173404;cursor:default;pointer-events:none}
+.slot-target.wrong-slot{border-color:#e24b4a;background:#fcebeb;color:#501313}
+.tl-result-summary{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1.5rem;text-align:center;margin-bottom:1.5rem}
+.tl-score{font-size:48px;font-weight:700;color:#185fa5;line-height:1}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:480px){body{padding:1rem .75rem}.qcard{padding:1rem}.tab{padding:10px 16px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>UK History</h1>
+  <p class="sub">Romans to King Charles III</p>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('quiz')">Multiple Choice Quiz</button>
+    <button class="tab" onclick="showTab('timeline')">Timeline Challenge</button>
+  </div>
+
+  <div id="tab-quiz">
+    <div id="q-start">
+      <div class="info-box"><b>How it works:</b> 30 multiple-choice questions covering British history from Roman times to the present day. You have <b>15 minutes</b>. Questions are shuffled on every attempt. You'll see correct answers and explanations at the end.</div>
+      <button class="btn primary" onclick="startQuiz()">Start quiz</button>
+    </div>
+    <div id="q-game" style="display:none">
+      <div class="q-meta">
+        <span class="badge" id="q-counter">Question 1 of 30</span>
+        <span class="timer" id="q-timer">15:00</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+      <div id="q-card-area"></div>
+      <div class="q-nav">
+        <button class="btn" id="q-prev" onclick="qGo(-1)">← Previous</button>
+        <button class="btn primary" id="q-next" onclick="qGo(1)">Next →</button>
+      </div>
+    </div>
+    <div id="q-result" style="display:none"></div>
+  </div>
+
+  <div id="tab-timeline" style="display:none">
+    <div id="tl-start">
+      <div class="info-box"><b>How it works:</b> 8 major events from British history appear in a random order. Click an event to select it (it turns blue), then click a slot on the timeline to place it — <b>earliest at the top, most recent at the bottom</b>. There are 3 rounds with different events.</div>
+      <button class="btn primary" onclick="startTimeline()">Start exercise</button>
+    </div>
+    <div id="tl-game" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+function showTab(t){
+  document.getElementById('tab-quiz').style.display=t==='quiz'?'block':'none';
+  document.getElementById('tab-timeline').style.display=t==='timeline'?'block':'none';
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',(t==='quiz'&&i===0)||(t==='timeline'&&i===1)));
+}
+
+const ALL_Q=[
+{q:"Who led the Roman invasion of Britain that resulted in permanent conquest?",opts:["Julius Caesar","Emperor Claudius","Emperor Hadrian","Emperor Augustus"],ans:1,exp:"Emperor Claudius ordered the successful invasion of Britain in 43 AD. Caesar's earlier expeditions did not lead to permanent occupation."},
+{q:"Which emperor ordered the construction of Hadrian's Wall?",opts:["Augustus","Nero","Hadrian","Trajan"],ans:2,exp:"Emperor Hadrian visited Britain and ordered the wall built to mark the northern frontier of Roman Britain."},
+{q:"What was the name of the famous British queen who led a revolt against Roman rule?",opts:["Guinevere","Cartimandua","Boudicca","Ethelfleda"],ans:2,exp:"Boudicca, queen of the Iceni tribe, led a major uprising that burned Colchester, London, and St Albans before being defeated."},
+{q:"What document did King John sign that limited royal power and became a foundation of British law?",opts:["The Bill of Rights","The Act of Union","Magna Carta","The Petition of Right"],ans:2,exp:"Magna Carta established that the king was subject to the rule of law — a foundational principle of British democracy."},
+{q:"The Black Death that devastated medieval England was caused by what?",opts:["A famine","Bubonic plague","Cholera","A volcanic eruption"],ans:1,exp:"The Black Death was bubonic plague, arriving in England around 1348–49 and killing roughly a third of the population."},
+{q:"Who was the first Tudor king of England?",opts:["Henry VII","Henry VIII","Edward VI","Richard III"],ans:0,exp:"Henry VII defeated Richard III at the Battle of Bosworth Field, founding the Tudor dynasty."},
+{q:"Henry VIII broke from the Catholic Church primarily to do what?",opts:["Raise taxes","Annul his marriage to Catherine of Aragon","Declare war on France","Become Pope"],ans:1,exp:"Henry VIII sought an annulment from Catherine of Aragon. When the Pope refused, he broke with Rome and established the Church of England."},
+{q:"How many wives did Henry VIII have in total?",opts:["Two","Four","Six","Eight"],ans:2,exp:"Henry VIII had six wives: Catherine of Aragon, Anne Boleyn, Jane Seymour, Anne of Cleves, Catherine Howard, and Catherine Parr."},
+{q:"Which famous fleet did England defeat during the reign of Elizabeth I?",opts:["The French Armada","The Portuguese Fleet","The Spanish Armada","The Ottoman Fleet"],ans:2,exp:"The Spanish Armada, sent by Philip II of Spain, was defeated by the English fleet and storms in 1588 — one of Elizabeth I's greatest triumphs."},
+{q:"Which king was executed during the English Civil War?",opts:["James I","Charles I","Charles II","James II"],ans:1,exp:"Charles I was tried and executed on 30 January 1649, making England a republic under Oliver Cromwell."},
+{q:"What was Elizabeth I's nickname, reflecting her decision never to marry?",opts:["The Iron Queen","The Virgin Queen","The Golden Queen","The Warrior Queen"],ans:1,exp:"Elizabeth I was known as the Virgin Queen because she never married and had no children, making the question of her successor a constant political concern."},
+{q:"What kind of workers were most common in Britain before the Industrial Revolution?",opts:["Factory workers","Farm workers","Miners","Sailors"],ans:1,exp:"Before the Industrial Revolution, Britain was a mainly agricultural society. The Industrial Revolution shifted millions into factories and towns."},
+{q:"Which country did the Industrial Revolution begin in?",opts:["France","Germany","United States","Great Britain"],ans:3,exp:"The Industrial Revolution began in Britain in the mid-18th century, making it the world's first industrialised nation."},
+{q:"Queen Victoria was married to which prince?",opts:["Prince Albert","Prince Edward","Prince George","Prince Frederick"],ans:0,exp:"Queen Victoria married her cousin Prince Albert of Saxe-Coburg and Gotha in 1840. They had nine children and Victoria was devastated when he died in 1861."},
+{q:"The suffragette movement in the UK campaigned for what?",opts:["Workers' rights","Women's right to vote","Abolition of slavery","Irish independence"],ans:1,exp:"The suffragettes, led by figures like Emmeline Pankhurst, fought for women's right to vote. Women over 30 gained the vote in 1918."},
+{q:"How long did Queen Victoria reign?",opts:["27 years","44 years","63 years","71 years"],ans:2,exp:"Queen Victoria reigned for 63 years, from 1837 to 1901 — one of the longest reigns in British history."},
+{q:"On maps of the world, which colour was traditionally used to show territories of the British Empire?",opts:["Blue","Yellow","Red or pink","Green"],ans:2,exp:"British Empire territories were traditionally coloured red or pink on world maps, making it easy to see how much of the globe Britain controlled."},
+{q:"At its height, the British Empire covered roughly what fraction of the world's land?",opts:["One tenth","One fifth","One quarter","One third"],ans:2,exp:"At its peak the British Empire covered about a quarter of the world's land surface, making it the largest empire in history."},
+{q:"What was a major product that Britain imported from its colonies during the era of the British Empire?",opts:["Steel","Cotton and spices","Gunpowder","Glass"],ans:1,exp:"Britain imported vast quantities of cotton, spices, tea, and other goods from its colonies, fuelling both trade and the Industrial Revolution."},
+{q:"Who was the leader of the Parliamentarian forces during the English Civil War?",opts:["Thomas Fairfax","Oliver Cromwell","John Pym","Edmund Ludlow"],ans:1,exp:"Oliver Cromwell rose to lead the New Model Army and became Lord Protector of the Commonwealth after the execution of Charles I."},
+{q:"Which war saw British and Allied forces land on the beaches of Normandy on D-Day?",opts:["World War I","The Korean War","World War II","The Boer War"],ans:2,exp:"D-Day, 6 June 1944, saw Allied forces — including large British and Canadian contingents — land on five Normandy beaches in Operation Overlord."},
+{q:"Which invention, closely linked to the British Industrial Revolution, transformed transport across the country?",opts:["The motor car","The steam railway","The aeroplane","The canal boat"],ans:1,exp:"Steam railways, pioneered by George Stephenson, transformed travel and trade across Britain."},
+{q:"Margaret Thatcher was notable for being what?",opts:["The first female monarch","Britain's first female Prime Minister","The first woman in Parliament","The first female leader of the Labour Party"],ans:1,exp:"Margaret Thatcher became Britain's first female Prime Minister after winning the 1979 general election, serving until 1990."},
+{q:"How long did Queen Elizabeth II reign?",opts:["50 years","60 years","70 years","80 years"],ans:2,exp:"Queen Elizabeth II reigned for 70 years, from 1952 until her death in 2022, making her the longest-reigning British monarch ever."},
+{q:"The UK voted to leave the European Union in a referendum known as what?",opts:["Grexit","Frexit","Brexit","Bremain"],ans:2,exp:"The 2016 referendum on EU membership was nicknamed Brexit. 51.9% voted to Leave."},
+{q:"Who succeeded Queen Elizabeth II as monarch?",opts:["Prince William","Prince Andrew","King Charles III","Princess Anne"],ans:2,exp:"Queen Elizabeth II died on 8 September 2022. Her son Charles became King Charles III immediately upon her death."},
+{q:"The Domesday Book, commissioned by William the Conqueror, was used for what purpose?",opts:["Recording battles","Listing noble titles","Surveying land and property for taxation","Translating religious texts"],ans:2,exp:"The Domesday Book (1086) was a comprehensive survey of land and property in England, used to assess taxes owed to the crown."},
+{q:"What is the name of the London palace that serves as the official residence of the British monarch?",opts:["Windsor Castle","Buckingham Palace","Kensington Palace","Hampton Court"],ans:1,exp:"Buckingham Palace in London is the official residence and administrative headquarters of the British monarch."},
+{q:"Which city became the centre of Britain's Industrial Revolution, known for its textile mills?",opts:["London","Bristol","Manchester","Edinburgh"],ans:2,exp:"Manchester became the world's first industrial city, its cotton mills powered by steam and connected to the world through railways and canals."},
+{q:"Which of Henry VIII's wives gave birth to the future Elizabeth I?",opts:["Catherine of Aragon","Anne Boleyn","Jane Seymour","Catherine Parr"],ans:1,exp:"Anne Boleyn, Henry VIII's second wife, was the mother of Elizabeth I. Anne was later executed on charges of treason in 1536."},
+];
+
+let qQuestions=[],qCurrent=0,qAnswers=[],qTimerInt,qTimeLeft=900;
+function qShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(){
+  qQuestions=qShuffle([...ALL_Q]);qAnswers=new Array(30).fill(-1);qCurrent=0;qTimeLeft=900;
+  document.getElementById('q-start').style.display='none';
+  document.getElementById('q-game').style.display='block';
+  qTimerInt=setInterval(qTick,1000);qRender();
+}
+function qTick(){
+  qTimeLeft--;
+  const m=Math.floor(qTimeLeft/60),s=qTimeLeft%60;
+  const el=document.getElementById('q-timer');
+  el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(qTimeLeft<=120)el.classList.add('warn');
+  if(qTimeLeft<=0){clearInterval(qTimerInt);qShowResult();}
+}
+function qRender(){
+  const q=qQuestions[qCurrent];
+  document.getElementById('q-counter').textContent='Question '+(qCurrent+1)+' of 30';
+  document.getElementById('q-progress').style.width=(((qCurrent+1)/30)*100)+'%';
+  const sel=qAnswers[qCurrent],locked=sel!==-1;
+  let html='<div class="qcard"><div class="qnum">Question '+(qCurrent+1)+' of 30</div><div class="qtext">'+q.q+'</div><div class="opts">';
+  q.opts.forEach((o,i)=>{
+    let cls='opt';
+    if(locked){if(i===q.ans)cls+=' correct';else if(i===sel)cls+=' wrong';}
+    else if(i===sel)cls+=' selected';
+    html+='<button class="'+cls+'" '+(locked?'disabled':'')+' onclick="qPick('+i+')">'+o+'</button>';
+  });
+  html+='</div>';
+  if(locked)html+='<div class="explanation">'+q.exp+'</div>';
+  html+='</div>';
+  document.getElementById('q-card-area').innerHTML=html;
+  document.getElementById('q-prev').style.visibility=qCurrent===0?'hidden':'visible';
+  const nb=document.getElementById('q-next');
+  if(qCurrent===29){nb.textContent='See results';nb.onclick=function(){clearInterval(qTimerInt);qShowResult();};}
+  else{nb.textContent='Next →';nb.onclick=function(){qGo(1);};}
+}
+function qPick(i){if(qAnswers[qCurrent]!==-1)return;qAnswers[qCurrent]=i;qRender();}
+function qGo(d){const n=qCurrent+d;if(n>=0&&n<=29){qCurrent=n;qRender();}}
+function qShowResult(){
+  clearInterval(qTimerInt);
+  document.getElementById('q-game').style.display='none';
+  const rs=document.getElementById('q-result');rs.style.display='block';
+  let correct=0;qQuestions.forEach((q,i)=>{if(qAnswers[i]===q.ans)correct++;});
+  const pct=Math.round((correct/30)*100);
+  let grade,gc,gbc;
+  if(pct>=90){grade='Excellent!';gc='#3b6d11';gbc='#eaf3de';}
+  else if(pct>=70){grade='Good work';gc='#185fa5';gbc='#e6f1fb';}
+  else if(pct>=50){grade='Pass';gc='#854f0b';gbc='#faeeda';}
+  else{grade='Keep studying';gc='#a32d2d';gbc='#fcebeb';}
+  let html='<div class="result-card"><div class="score-big">'+correct+'/30</div><div class="score-label">'+pct+'% correct</div><span class="grade" style="background:'+gbc+';color:'+gc+'">'+grade+'</span></div>';
+  html+='<h3 style="font-size:15px;font-weight:600;margin-bottom:1rem">Review your answers</h3>';
+  qQuestions.forEach((q,i)=>{
+    const ua=qAnswers[i],corr=ua===q.ans;
+    html+='<div class="review-item"><div class="ri-q">'+(i+1)+'. '+q.q+'</div>';
+    if(ua===-1)html+='<div class="ri-a" style="color:#888780">Not answered</div>';
+    else if(corr)html+='<div class="ri-a ri-correct">✓ '+q.opts[ua]+'</div>';
+    else html+='<div class="ri-a ri-wrong">✗ Your answer: '+q.opts[ua]+'</div><div class="ri-a ri-correct" style="margin-top:3px">✓ Correct: '+q.opts[q.ans]+'</div>';
+    html+='<div class="ri-exp">'+q.exp+'</div></div>';
+  });
+  html+='<button class="btn primary" style="margin-top:1rem;margin-bottom:2rem" onclick="qRetake()">Retake quiz</button>';
+  rs.innerHTML=html;
+}
+function qRetake(){document.getElementById('q-result').style.display='none';document.getElementById('q-start').style.display='block';}
+
+const TL_ROUNDS=[
+  {title:"Round 1 — Ancient to Medieval",events:[
+    {text:"Romans invade and conquer Britain",year:43},
+    {text:"Anglo-Saxons settle in Britain after Romans leave",year:450},
+    {text:"Vikings begin raiding the British Isles",year:793},
+    {text:"Norman Conquest — Battle of Hastings",year:1066},
+    {text:"Magna Carta is signed by King John",year:1215},
+    {text:"The Black Death arrives in England",year:1348},
+    {text:"Henry VIII breaks with the Catholic Church",year:1534},
+    {text:"The Spanish Armada is defeated",year:1588},
+  ]},
+  {title:"Round 2 — Revolution & Empire",events:[
+    {text:"The English Civil War begins",year:1642},
+    {text:"The Great Fire of London",year:1666},
+    {text:"The Glorious Revolution",year:1688},
+    {text:"England and Scotland unite as Great Britain",year:1707},
+    {text:"The Industrial Revolution begins in Britain",year:1760},
+    {text:"Britain defeats Napoleon at Waterloo",year:1815},
+    {text:"Queen Victoria comes to the throne",year:1837},
+    {text:"The British Empire reaches its greatest extent",year:1920},
+  ]},
+  {title:"Round 3 — Modern Britain",events:[
+    {text:"Women over 30 gain the right to vote",year:1918},
+    {text:"Britain enters World War II",year:1939},
+    {text:"D-Day — Allied landings in Normandy",year:1944},
+    {text:"India gains independence from Britain",year:1947},
+    {text:"Margaret Thatcher becomes Prime Minister",year:1979},
+    {text:"The Falklands War",year:1982},
+    {text:"The UK votes for Brexit",year:2016},
+    {text:"Queen Elizabeth II passes away; Charles III becomes King",year:2022},
+  ]}
+];
+
+let tlRound=0,tlSlots=[],tlSelected=null,tlScore=0,tlSubmitted=false;
+function tlShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startTimeline(){
+  document.getElementById('tl-start').style.display='none';
+  document.getElementById('tl-game').style.display='block';
+  tlRound=0;tlScore=0;tlLoadRound();
+}
+function tlLoadRound(){tlSubmitted=false;tlSelected=null;tlSlots=new Array(8).fill(null);tlRender();}
+function tlGetPool(){
+  const placed=tlSlots.filter(Boolean).map(s=>s.text);
+  return tlShuffle([...TL_ROUNDS[tlRound].events]).filter(e=>!placed.includes(e.text));
+}
+function tlRender(){
+  const gs=document.getElementById('tl-game');
+  const r=TL_ROUNDS[tlRound];const pool=tlGetPool();
+  let html='<div class="round-header"><span class="round-badge">'+r.title+'</span><span class="score-badge">Score: '+tlScore+'</span></div>';
+  html+='<p class="tl-instructions">Click an event to <b>select it</b> (turns blue), then click a <b>slot on the timeline</b> to place it. Earliest at the top, most recent at the bottom.</p>';
+  html+='<div class="events-pool">';
+  if(pool.length===0){html+='<div style="font-size:13px;color:#888780;padding:8px 0">All events placed — check your order below!</div>';}
+  else{pool.forEach((e,i)=>{const isSel=tlSelected&&tlSelected.text===e.text;html+='<div class="event-card'+(isSel?' selected':'')+'" onclick="tlSelectEvent(\''+encodeURIComponent(e.text)+'\','+e.year+')"><span class="drag-num">'+(i+1)+'</span>'+e.text+'</div>';});}
+  html+='</div>';
+  const sorted=r.events.slice().sort((a,b)=>a.year-b.year);
+  html+='<div class="timeline">';
+  for(let i=0;i<8;i++){
+    const s=tlSlots[i];const isLast=i===7;
+    let dotCls='slot-dot'+(s?' filled':'');let slotCls='slot-target';let slotContent='Click to place event here';
+    if(tlSubmitted&&s){
+      if(s.year===sorted[i].year){dotCls='slot-dot correct';slotCls='slot-target correct-slot';slotContent=s.text+' <span style="font-size:12px;opacity:.7">('+s.year+')</span>';}
+      else{dotCls='slot-dot wrong';slotCls='slot-target wrong-slot';slotContent=s.text+' <span style="font-size:12px;opacity:.7">('+s.year+')</span>';}
+    } else if(s){slotCls='slot-target has-card';slotContent=s.text;}
+    html+='<div class="slot-row"><div class="slot-line"><div class="'+dotCls+'"></div>'+(isLast?'':'<div class="slot-connector"></div>')+'</div>';
+    html+='<div class="slot-box"><div class="slot-label">Position '+(i+1)+'</div><div class="'+slotCls+'" onclick="tlPlaceOrRemove('+i+')">'+slotContent+'</div></div></div>';
+  }
+  html+='</div>';
+  if(tlSubmitted){
+    let correct=0;tlSlots.forEach((s,i)=>{if(s&&s.year===sorted[i].year)correct++;});tlScore+=correct;
+    html+='<div class="tl-result-summary"><div class="tl-score">'+correct+'/8</div><div style="font-size:14px;color:#5f5e5a;margin-top:4px;margin-bottom:1.25rem">correct this round</div>';
+    html+='<div style="font-size:13px;color:#5f5e5a;margin-bottom:.75rem;font-weight:600">Correct order:</div>';
+    sorted.forEach((e,i)=>{
+      const placed=tlSlots[i];const ok=placed&&placed.year===e.year;
+      html+='<div style="display:flex;align-items:baseline;gap:8px;text-align:left;margin-bottom:6px"><span style="font-size:12px;font-weight:700;color:'+(ok?'#3b6d11':'#a32d2d')+'">'+(i+1)+'.</span><span style="font-size:14px;color:#1a1a18">'+e.text+'</span><span style="font-size:12px;color:#888780;margin-left:auto">'+e.year+'</span></div>';
+    });
+    html+='</div><div class="controls">';
+    if(tlRound<2)html+='<button class="btn primary" onclick="tlNextRound()">Next round →</button>';
+    else html+='<button class="btn primary" onclick="tlShowFinal()">See final score</button>';
+    html+='</div>';
+  } else {
+    const allPlaced=tlSlots.every(s=>s!==null);
+    html+='<div class="controls"><button class="btn primary" '+(allPlaced?'':'disabled')+' onclick="tlSubmit()">Check my order</button><button class="btn secondary" onclick="tlResetRound()">Reset round</button></div>';
+  }
+  gs.innerHTML=html;
+}
+function tlSelectEvent(encoded,year){if(tlSubmitted)return;const text=decodeURIComponent(encoded);tlSelected=(tlSelected&&tlSelected.text===text)?null:{text,year};tlRender();}
+function tlPlaceOrRemove(i){if(tlSubmitted)return;if(tlSlots[i]){tlSelected=tlSlots[i];tlSlots[i]=null;tlRender();return;}if(!tlSelected)return;tlSlots[i]=tlSelected;tlSelected=null;tlRender();}
+function tlSubmit(){if(!tlSlots.every(s=>s!==null))return;tlSubmitted=true;tlRender();}
+function tlResetRound(){tlSlots=new Array(8).fill(null);tlSelected=null;tlSubmitted=false;tlRender();}
+function tlNextRound(){tlRound++;tlLoadRound();}
+function tlShowFinal(){
+  const gs=document.getElementById('tl-game');const total=tlScore;
+  let grade,gc,gbc;
+  if(total>=22){grade='Excellent historian!';gc='#3b6d11';gbc='#eaf3de';}
+  else if(total>=16){grade='Good work';gc='#185fa5';gbc='#e6f1fb';}
+  else if(total>=10){grade='Not bad — keep studying';gc='#854f0b';gbc='#faeeda';}
+  else{grade='Keep studying!';gc='#a32d2d';gbc='#fcebeb';}
+  gs.innerHTML='<div class="tl-result-summary"><div class="tl-score">'+total+'/24</div><div style="font-size:14px;color:#5f5e5a;margin-top:4px;margin-bottom:1.25rem">total score across all 3 rounds</div><span style="display:inline-block;font-size:17px;font-weight:600;padding:8px 22px;border-radius:20px;background:'+gbc+';color:'+gc+'">'+grade+'</span></div><button class="btn primary" onclick="tlRestartAll()">Play again</button>';
+}
+function tlRestartAll(){tlRound=0;tlScore=0;tlSubmitted=false;tlSelected=null;tlSlots=new Array(8).fill(null);document.getElementById('tl-game').style.display='none';document.getElementById('tl-start').style.display='block';}
+</script>
+</body>
+</html>
